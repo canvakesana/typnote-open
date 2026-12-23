@@ -18,7 +18,7 @@ TypstNote 是一个 Android 端的 Typst 笔记 / 编辑 / 编译 / 阅读应用
 
 - **自研**：helper、Obsidian 插件、应用代码与构建/拉取工具（源码随仓库维护）
 - **开源**：helper 的 Rust 依赖（typst 0.15.1 系列、tiny-skia、base64、image、serde_json 等，经 Cargo 引入）；随华为 OCR AAR 附带的开源组件声明（OpenCV / gson / libc++abi / okhttp 等）
-- **闭源**：华为 HMS ML Kit 端侧 OCR 3.11.0.301 —— **本仓库只保留官方 Maven 下载来源与依赖坐标**（`tools/hms-ocr-3.11.0.301.deplist`），不存放任何源码或二进制；需要时执行 `bash tools/fetch-hms-ocr-sdk.sh` 从 `https://developer.huawei.com/repo/` 拉取到本地 `ocr-sdk/`（已忽略提交），并遵守《华为机器学习服务使用协议》
+- **闭源**：华为 HMS ML Kit 端侧 OCR 3.11.0.301 —— **本仓库只保留官方 Maven 下载来源、依赖坐标与逐项下载直链**（`tools/hms-ocr-3.11.0.301.deplist`、`tools/hms-ocr-3.11.0.301.downloads.md`），不存放任何源码或二进制；需要时执行 `bash tools/fetch-hms-ocr-sdk.sh` 从 `https://developer.huawei.com/repo/` 拉取到本地 `ocr-sdk/`（已忽略提交），并遵守《华为机器学习服务使用协议》
 
 ## 目录
 
@@ -38,8 +38,9 @@ helper/
     typnote-helper-0.1.1-x86.zip       x86 模拟器/设备发布包
 COMPONENTS.md              组件来源/许可登记（自研 / 开源 / 闭源）
 tools/
-  hms-ocr-3.11.0.301.deplist   闭源 OCR SDK 依赖坐标清单（仅来源与依赖，无源码）
-  fetch-hms-ocr-sdk.sh         按清单从官方 Maven 拉取到本地 ocr-sdk/（不提交）
+  hms-ocr-3.11.0.301.deplist       闭源 OCR SDK 依赖坐标清单（仅来源与依赖，无源码）
+  hms-ocr-3.11.0.301.downloads.md  闭源 OCR SDK 逐项下载链接（官方 Maven 直链 + 许可）
+  fetch-hms-ocr-sdk.sh             按清单从官方 Maven 拉取到本地 ocr-sdk/（不提交）
 ```
 
 ## 下载 helper 发布包
