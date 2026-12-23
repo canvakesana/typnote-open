@@ -1,0 +1,19 @@
+# 构建产物与临时文件
+helper/target/
+target/
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# 绝不提交私钥 / 凭据
+*.pem
+*.key
+id_ed25519*
+id_rsa*
+*.pub
+.env
+api.json
+**/api.json
+**/secrets.*

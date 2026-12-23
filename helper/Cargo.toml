@@ -1,0 +1,26 @@
+[package]
+name = "typst-sync-helper"
+version = "0.1.0"
+edition = "2021"
+description = "Single-pass Typst compile helper: PDF + source<->page sync map (v2)"
+
+[dependencies]
+typst = "0.15.1"
+typst-pdf = "0.15.1"
+typst-layout = "0.15.1"
+serde_json = "1"
+typst-assets = { version = "0.15.1", features = ["fonts"] }
+typst-ide = "0.15.1"
+typst-render = "0.15.1"
+tiny-skia = "0.12"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+# 生产体积优化（Windows 22MB / 相对 lto=false 37MB 约 -40%）。
+# 快速迭代可加环境变量：CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
