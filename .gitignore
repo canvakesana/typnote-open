@@ -17,3 +17,10 @@ id_rsa*
 api.json
 **/api.json
 **/secrets.*
+
+# 闭源组件本地产物（禁止提交；仅按 COMPONENTS.md / tools/fetch-hms-ocr-sdk.sh 从官方 Maven 获取）
+ocr-sdk/
+*.aar
+*.so
+*.ms
+*.npy
