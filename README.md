@@ -19,6 +19,7 @@ TypstNote 是一个 Android 端的 Typst 笔记 / 编辑 / 编译 / 阅读应用
 - **自研**：helper、Obsidian 插件、应用代码与构建/拉取工具（源码随仓库维护）
 - **开源**：helper 的 Rust 依赖（typst 0.15.1 系列、tiny-skia、base64、image、serde_json 等，经 Cargo 引入）；随华为 OCR AAR 附带的开源组件声明（OpenCV / gson / libc++abi / okhttp 等）
 - **闭源**：华为 HMS ML Kit 端侧 OCR 3.11.0.301 —— **本仓库只保留官方 Maven 下载来源、依赖坐标与逐项下载直链**（`tools/hms-ocr-3.11.0.301.deplist`、`tools/hms-ocr-3.11.0.301.downloads.md`），不存放任何源码或二进制；需要时执行 `bash tools/fetch-hms-ocr-sdk.sh` 从 `https://developer.huawei.com/repo/` 拉取到本地 `ocr-sdk/`（已忽略提交），并遵守《华为机器学习服务使用协议》
+  - 应用路线：`withTyp`（typ 路线）与 `baseWithHelp`（helper 路线）内置该端侧 OCR；`base` 路线不计入 OCR（`baseOcr` 保留用于单独测试 OCR）。
 
 ## 目录
 

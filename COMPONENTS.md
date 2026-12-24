@@ -10,7 +10,7 @@
 
 | 组件 | 位置 | 说明 | 许可 |
 |---|---|---|---|
-| Android 应用 | `app/src/**`（MainActivity、AiClient、AiMemory、SshSync、TypstSyntaxChecker、debug/**）、`app/src-ocr/**`（OCR 接入/测试页）、`app/res/`、`app/assets/`、`app/AndroidManifest.xml`、`app/build-apk.sh` | 编辑器 / 预览 / 同步 / AI / 脚本包 / 构建脚本 | 自研（作者保留权利） |
+| Android 应用 | `app/src/**`（MainActivity、AiClient、AiMemory、SshSync、TypstSyntaxChecker、FormatRegistry、Literature、TimeScheduler、TimeViews、debug/**）、`app/src-ocr/**`（OCR 文字识别页接入）、`app/res/`、`app/assets/`、`app/AndroidManifest.xml`、`app/build-apk.sh` | 编辑器 / 预览 / 同步 / AI / 脚本包 / 构建脚本 | 自研（作者保留权利） |
 | typst-sync-helper | `helper/src/main.rs`、`helper/Cargo.toml`、`helper/Cargo.lock`、`helper/build-android.sh`、`helper/build-windows.sh` | Rust 编译、ide 检查补齐、按页渲染、常驻 serve | 自研 |
 | Obsidian 插件 | `obsidian-plugin/typstnote-bridge/**` | 脚本包生成、回跳、写回 | 自研 |
 | 文档与设计 | 根目录 `*.md` | 设计 / 路线 / 说明 | 自研 |
@@ -44,7 +44,7 @@
   - `com.huawei.hms:ml-computer-vision-cloud:3.11.0.301` 及 POM 传递依赖（`agconnect-core`、`base`、`tasks`、`dynamic-api`、`network-*`、`security-*` 等）
 - **获取与使用**（仓库内无源码/二进制）：
   1. `bash tools/fetch-hms-ocr-sdk.sh` → 从官方 Maven 下载并解包到本地 `ocr-sdk/3.11.0.301/`（已在 `.gitignore` 忽略）
-  2. `bash app/build-apk.sh baseOcr` → 仅该测试路线带入 OCR
+  2. `bash app/build-apk.sh withTyp` 或 `baseWithHelp` → typ / helper 路线带入 OCR；`baseOcr` 保留用于单测 OCR；`base` 路线不计入 OCR
 - **运行时**：测试路线使用占位 `AGConnectOptionsBuilder`（不依赖 `agconnect-services.json`）完成本地初始化；正式发布应使用自有 AGC AppID / 合规配置并履行隐私告知
 - **仓库约定**：任何情况下不提交 `ocr-sdk/`、`*.aar`、`*.so`、`*.ms`、`*.npy` 等 OCR 二进制/模型；源码快照（`assets/source_file_*`）仅含组件说明、依赖清单与下载链接（`COMPONENTS.md`、`tools/hms-ocr-3.11.0.301.deplist`、`tools/hms-ocr-3.11.0.301.downloads.md`、`tools/fetch-hms-ocr-sdk.sh`），`app/src-ocr/**` 集成代码与 OCR 源码/二进制均不进入快照
 
