@@ -1,7 +1,7 @@
 # TypstNote（公开仓库）
 
 TypstNote 是一个 Android 端的 Typst 笔记 / 编辑 / 编译 / 阅读应用（离线、纯原生 View、无需 Gradle）。
-本仓库用于公开发布 TypstNote 的辅助组件、对应源码与编译方法。
+本仓库用于公开发布 TypstNote 的辅助组件、对应源码与编译方法；当前版本 **v1.59**。
 
 当前已发布：
 
@@ -9,6 +9,8 @@ TypstNote 是一个 Android 端的 Typst 笔记 / 编辑 / 编译 / 阅读应用
   - 单次编译同时产出 PDF 与「源码行 ↔ PDF 页面坐标」同步映射（map v2）
   - 语法检查 / 语法补齐（typst-ide）
   - 常驻 `serve` 快速模式、按页渲染 PNG、页视觉哈希与页缓存（用于手机端分屏快速阅读）
+- [`ocr/`](ocr/) — `typnote-ocr-ppocrv6-pack.zip`：**开源本地 OCR 联网安装包**（RapidOCR 管线：PP-OCRv6 small det/rec + PP-OCRv4 cls + ONNX Runtime 1.20.0 arm64-v8a，约 33MB），供 `base` / `withTyp` 路线在应用内联网安装；`withElse` 完整包与 `baseOcr` 已内置，无需安装。
+- [`tools/`](tools/) — `fetch-rapidocr-sdk.sh`：从 Maven Central / PyPI 拉取开源 OCR 组件并生成 `typnote-ocr-ppocrv6-pack.zip` 的脚本。
 
 后续将陆续补充 app 端源码、Obsidian 插件与完整发布包。
 
@@ -16,10 +18,18 @@ TypstNote 是一个 Android 端的 Typst 笔记 / 编辑 / 编译 / 阅读应用
 
 组件按来源分三类管理，详见 [`COMPONENTS.md`](COMPONENTS.md)：
 
-- **自研**：helper、Obsidian 插件、应用代码与构建/拉取工具（源码随仓库维护）
-- **开源**：helper 的 Rust 依赖（typst 0.15.1 系列、tiny-skia、base64、image、serde_json 等，经 Cargo 引入）；随华为 OCR AAR 附带的开源组件声明（OpenCV / gson / libc++abi / okhttp 等）
-- **闭源**：华为 HMS ML Kit 端侧 OCR 3.11.0.301 —— **本仓库只保留官方 Maven 下载来源、依赖坐标与逐项下载直链**（`tools/hms-ocr-3.11.0.301.deplist`、`tools/hms-ocr-3.11.0.301.downloads.md`），不存放任何源码或二进制；需要时执行 `bash tools/fetch-hms-ocr-sdk.sh` 从 `https://developer.huawei.com/repo/` 拉取到本地 `ocr-sdk/`（已忽略提交），并遵守《华为机器学习服务使用协议》
-  - 应用路线：`withTyp`（typ 路线）与 `baseWithHelp`（helper 路线）内置该端侧 OCR；`base` 路线不计入 OCR（`baseOcr` 保留用于单独测试 OCR）。
+- **自研**：helper、Obsidian 插件、应用代码（OCR 引擎集成 `OcrEngine` / `OcrTestActivity` 等）与构建/拉取工具
+- **开源**：helper 的 Rust 依赖（typst 0.15.1 系列、tiny-skia、base64、image、serde_json 等，经 Cargo 引入）；OCR 采用的 RapidOCR 管线（PP-OCRv6 small det/rec + PP-OCRv4 cls 模型，Apache-2.0）与 ONNX Runtime 1.20.0（MIT，Java 封装 + arm64-v8a 原生库）
+- **闭源**：当前版本**无闭源组件**（v1.58 使用的华为 HMS ML Kit OCR 已在 v1.59 整体替换为上述开源方案；旧 `tools/hms-ocr-*` 文件已移除）
+
+应用路线与 OCR 关系（v1.59）：
+
+| 路线 | 说明 | OCR |
+|---|---|---|
+| `base` | 纯 APK，外调 Termux + 扩展包 | 不内置，应用内联网安装（本仓库 `ocr/` 包） |
+| `withTyp` | 内置 Typst 编译器 helper 二进制（免 Termux） | 不内置，应用内联网安装 |
+| `withElse` | 完整包：base + 携带 helper 包 + 内置 OCR（完整包不代表已安装完成：helper 需首次经 Termux 安装/提取） | 内置，可直接识别 |
+| `baseOcr` | 测试路线：base + 内置 OCR | 内置 |
 
 ## 目录
 
@@ -37,14 +47,26 @@ helper/
   dist/
     typnote-helper-0.1.1-aarch64.zip   真机 arm64 发布包
     typnote-helper-0.1.1-x86.zip       x86 模拟器/设备发布包
+ocr/
+  README.md                 OCR 包内容/来源/安装说明
+  typnote-ocr-ppocrv6-pack.zip  开源 OCR 联网安装包（~33MB）
 COMPONENTS.md              组件来源/许可登记（自研 / 开源 / 闭源）
 tools/
-  hms-ocr-3.11.0.301.deplist       闭源 OCR SDK 依赖坐标清单（仅来源与依赖，无源码）
-  hms-ocr-3.11.0.301.downloads.md  闭源 OCR SDK 逐项下载链接（官方 Maven 直链 + 许可）
-  fetch-hms-ocr-sdk.sh             按清单从官方 Maven 拉取到本地 ocr-sdk/（不提交）
+  fetch-rapidocr-sdk.sh    从 Maven Central / PyPI 拉取 RapidOCR+ONNX Runtime 并打包 OCR 包（不提交 ocr-sdk/ 本地产物）
 ```
 
-## 下载 helper 发布包
+## 下载发布包
+
+### OCR 联网安装包
+
+| 文件 | 适用 | 大小（字节） | SHA-256 |
+|---|---|---|---|
+| `ocr/typnote-ocr-ppocrv6-pack.zip` | arm64-v8a（Android 12 实测） | 33,432,325 | `9e823dd0ba44aa879e6b6c08560ec596b896105859dc36122a9240bdf1104206` |
+
+默认链接：`https://raw.githubusercontent.com/canvakesana/typnote-open/main/ocr/typnote-ocr-ppocrv6-pack.zip`
+（应用内「OCR 引擎管理 → 设置联网安装链接」可改为任意 http/https 直链或自建镜像）
+
+### helper 发布包
 
 | 文件 | 适用设备 | 大小（字节） | SHA-256 |
 |---|---|---|---|
@@ -74,5 +96,5 @@ tools/
 
 ## 说明
 
-- 第三方依赖（Typst 及相关 crate 等）遵循其各自许可证。
+- 第三方依赖（Typst 及相关 crate、RapidOCR/PaddleOCR 模型、ONNX Runtime 等）遵循其各自许可证。
 - 本仓库为公开源码与产物仓库，**请勿提交私钥、API Key、真实凭据或个人隐私文件**。

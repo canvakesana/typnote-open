@@ -18,7 +18,7 @@ api.json
 **/api.json
 **/secrets.*
 
-# 闭源组件本地产物（禁止提交；仅按 COMPONENTS.md / tools/fetch-hms-ocr-sdk.sh 从官方 Maven 获取）
+# 本地拉取的开源 OCR 组件产物（由 tools/fetch-rapidocr-sdk.sh 下载，禁止提交；发布用 zip 放 ocr/）
 ocr-sdk/
 *.aar
 *.so
