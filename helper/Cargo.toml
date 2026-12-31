@@ -1,6 +1,6 @@
 [package]
 name = "typst-sync-helper"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2021"
 description = "Single-pass Typst compile helper: PDF + source<->page sync map (v2)"
 

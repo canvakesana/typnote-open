@@ -28,12 +28,13 @@ helper/
 
 | 文件 | 适用 | 大小（字节） | SHA-256 |
 |---|---|---|---|
-| `dist/typnote-helper-0.1.1-aarch64.zip` | 真机 arm64（aarch64） | 16,416,434 | `fd91171fe49cbe2b34a89a6b8d66e0e26cb82252d5f5c45f5e70f225b38cdad5` |
-| `dist/typnote-helper-0.1.1-x86.zip` | x86 模拟器 / 32 位 x86 | 17,481,698 | `3a4ee504905668831c9374501a018410a1329e80ebc42a08c180739bd4d1a3f9` |
+| `dist/typnote-helper-0.1.2-aarch64.zip` | 真机 arm64（aarch64） | 16,418,559 | `994dfb44a9e226bf34ba2349d9ae28c5188f35eecc8b97edd9d891c89266e1c1` |
+| `dist/typnote-helper-0.1.2-x86.zip` | x86 模拟器 / 32 位 x86 | 19,612,243 | `c790894af88dc6e1b4202bfbabccbdcbf878a455d05cafab2763f04a216201e8` |
+| `dist/typnote-helper-0.1.1-aarch64.zip` | 真机 arm64（旧版） | 16,416,434 | `fd91171fe49cbe2b34a89a6b8d66e0e26cb82252d5f5c45f5e70f225b38cdad5` |
+| `dist/typnote-helper-0.1.1-x86.zip` | x86 模拟器（旧版） | 17,481,698 | `3a4ee504905668831c9374501a018410a1329e80ebc42a08c180739bd4d1a3f9` |
 
-> 版本说明：`Cargo.toml` 的 `package.version` 为 `0.1.0`，`version` 子命令输出的 `version` 字段取自它；
-> 发布包文件名 `0.1.1` 是最新构建代号（含 `ide`、`serve`、按页渲染/页视觉哈希、PNG 缓存上限、请求优先级等）。
-> 如需 `version` 输出也显示 `0.1.1`，修改 `Cargo.toml` 的 `version` 后重新编译即可。
+> 版本说明：`Cargo.toml` 的 `package.version` 为 `0.1.2`（`version` 子命令输出的 `version` 字段取自它）；
+> 发布包文件名 `0.1.2` 为最新构建代号：在 0.1.1 基础上增加编译期非常规字符转义（`escape_unusual_typ`/`read_text_lossy`：C0/C1、NBSP/SHY、零宽字符、双向控制符、PUA 等转 \u{hex}，非法 UTF-8→U+FFFD，跳过 raw 反引号段）。
 
 ## 安装到 Termux
 

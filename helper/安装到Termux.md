@@ -6,7 +6,7 @@
 
 ## 1. 选择 ABI
 
-压缩包在仓库 `helper/dist/`（`typnote-helper-0.1.1-aarch64.zip` / `typnote-helper-0.1.1-x86.zip`）。
+压缩包在仓库 `helper/dist/`（`typnote-helper-0.1.2-aarch64.zip` / `typnote-helper-0.1.2-x86.zip`）。
 在 Termux 里执行：
 
 ```bash
@@ -15,8 +15,8 @@ uname -m
 
 | 输出 | 设备 | 使用文件 |
 |---|---|---|
-| `aarch64` | 绝大多数真机（arm64-v8a） | `typnote-helper-0.1.1-aarch64.zip` |
-| `i686` 或 `i386` | x86 模拟器（如夜神 32 位） | `typnote-helper-0.1.1-x86.zip` |
+| `aarch64` | 绝大多数真机（arm64-v8a） | `typnote-helper-0.1.2-aarch64.zip` |
+| `i686` 或 `i386` | x86 模拟器（如夜神 32 位） | `typnote-helper-0.1.2-x86.zip` |
 | `x86_64` | 64 位 x86 模拟器/设备 | 暂无现成包，按第 6 节自行编译（`x86_64-linux-android`） |
 
 压缩包与本文件放在同一目录，包内只有一个可执行文件 `typst-sync-helper`。
@@ -25,8 +25,8 @@ SHA-256（校验用，可选）：
 
 | 压缩包 | 大小（字节） | SHA-256 |
 |---|---|---|
-| `typnote-helper-0.1.1-aarch64.zip` | 16,416,434 | `fd91171fe49cbe2b34a89a6b8d66e0e26cb82252d5f5c45f5e70f225b38cdad5` |
-| `typnote-helper-0.1.1-x86.zip` | 17,481,698 | `3a4ee504905668831c9374501a018410a1329e80ebc42a08c180739bd4d1a3f9` |
+| `typnote-helper-0.1.2-aarch64.zip` | 16,418,559 | `994dfb44a9e226bf34ba2349d9ae28c5188f35eecc8b97edd9d891c89266e1c1` |
+| `typnote-helper-0.1.2-x86.zip` | 19,612,243 | `c790894af88dc6e1b4202bfbabccbdcbf878a455d05cafab2763f04a216201e8` |
 Android 7.0+（API 24+）均可运行；Termux 本身无需 root。
 
 ## 2. 安装位置（约定）

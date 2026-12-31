@@ -36,6 +36,109 @@ macro_rules! emitln {
     }};
 }
 
+/// 是否“非常规字符”：C0 控制符（除 \t \n \r）、DEL、C1、NBSP/软连字符、零宽/双向/行段分隔/词连接、
+/// 非文件首 BOM、私用区。口径与文本实验页 SpikeTextActivity.isUnusual 一致，另含 C0/DEL 控制符。
+fn is_unusual_typ_char(c: char) -> bool {
+    let cp = c as u32;
+    if cp < 0x20 {
+        return c != '\t' && c != '\n' && c != '\r';
+    }
+    if cp == 0x7F {
+        return true;
+    }
+    if (0x80..=0x9F).contains(&cp) {
+        return true;
+    }
+    if cp == 0xA0 || cp == 0xAD {
+        return true;
+    }
+    if (0x200B..=0x200F).contains(&cp) {
+        return true;
+    }
+    if cp == 0x2028 || cp == 0x2029 {
+        return true;
+    }
+    if (0x202A..=0x202E).contains(&cp) {
+        return true;
+    }
+    if (0x2060..=0x2064).contains(&cp) {
+        return true;
+    }
+    if (0x2066..=0x206F).contains(&cp) {
+        return true;
+    }
+    if cp == 0xFEFF {
+        return true;
+    }
+    if (0xE000..=0xF8FF).contains(&cp) {
+        return true;
+    }
+    if (0xF0000..=0xFFFFD).contains(&cp) {
+        return true;
+    }
+    if (0x100000..=0x10FFFD).contains(&cp) {
+        return true;
+    }
+    false
+}
+
+/// 编译期转义：把非常规字符写成 Typst 的 `\u{xxxx}`（码点本身不变），只作用于编译视图、不改磁盘源文件。
+/// 文件首 BOM 直接去掉；反引号 raw 段内保持原样（`\u{}` 在 raw 中会变成字面文本）。
+/// `\u{}` 在 markup / math / 字符串里均合法，故仅跳过 raw 段。
+fn escape_unusual_typ(source: &str) -> String {
+    let src = source.strip_prefix('\u{feff}').unwrap_or(source);
+    if !src.chars().any(is_unusual_typ_char) {
+        return src.to_string();
+    }
+    use std::fmt::Write as _;
+    let mut out = String::with_capacity(src.len() + 64);
+    let mut it = src.chars().peekable();
+    while let Some(c) = it.next() {
+        if c == '`' {
+            // 复制整段 raw（n 个反引号开、同长度反引号闭），内部不转义
+            let mut n = 1usize;
+            while it.peek() == Some(&'`') {
+                it.next();
+                n += 1;
+            }
+            for _ in 0..n {
+                out.push('`');
+            }
+            loop {
+                let Some(ch) = it.next() else { break };
+                if ch == '`' {
+                    let mut m = 1usize;
+                    while it.peek() == Some(&'`') {
+                        it.next();
+                        m += 1;
+                    }
+                    for _ in 0..m {
+                        out.push('`');
+                    }
+                    if m == n {
+                        break;
+                    }
+                } else {
+                    out.push(ch);
+                }
+            }
+            continue;
+        }
+        if is_unusual_typ_char(c) {
+            let _ = write!(out, "\\u{{{:x}}}", c as u32);
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// 以 UTF-8 读文本文件；非法 UTF-8 字节用 U+FFFD 兜底，避免整个文件读失败
+fn read_text_lossy(path: &Path) -> std::io::Result<String> {
+    let data = fs::read(path)?;
+    Ok(String::from_utf8_lossy(&data).into_owned())
+}
+
 struct FsWorld {
     root: PathBuf,
     main: FileId,
@@ -149,12 +252,12 @@ impl FsWorld {
             None
         }
         .ok_or_else(|| FileError::NotFound(PathBuf::from(id.vpath().get_without_slash())))?;
-        let text = fs::read_to_string(&path).map_err(|e| match e.kind() {
+        let text = read_text_lossy(&path).map_err(|e| match e.kind() {
             std::io::ErrorKind::NotFound => FileError::NotFound(path.clone()),
             std::io::ErrorKind::PermissionDenied => FileError::AccessDenied,
             _ => FileError::Other(Some(e.to_string().into())),
         })?;
-        Ok(Source::new(id, text))
+        Ok(Source::new(id, escape_unusual_typ(&text)))
     }
 
     /// 某个源文件内，主文件去掉注入行数后的行号
@@ -987,8 +1090,8 @@ fn run_compile_inner(
     };
     let main_id = RootedPath::new(VirtualRoot::Project, main_vpath).intern();
 
-    let main_text = match fs::read_to_string(&main_abs) {
-        Ok(t) => t,
+    let main_text = match read_text_lossy(&main_abs) {
+        Ok(t) => escape_unusual_typ(&t),
         Err(e) => {
             emitln!(out, 
                 "{{\"ok\":false,\"durationMs\":0,\"diagnostics\":[{{\"severity\":\"error\",\"file\":\"\",\"line\":0,\"col\":0,\"message\":\"读取主文件失败：{}\"}}]}}",
